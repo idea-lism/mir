@@ -1,9 +1,9 @@
 /* Test of the MIR to wasm translator.  Usage: mir2wasm-test mir-file
 
-   Unsupported MIR should be rejected.  Each exported func of the MIR file should give the same
-   results in the MIR interpreter and as wasm.  The latter is executed by WAMR (WebAssembly Micro
-   Runtime) which is optional: only the translation is tested if MIR2WASM_WAMR is not defined.  WAMR
-   should be built with 64-bit memory support:
+   Unsupported MIR should be rejected.  Each exported func of the last module of the MIR file
+   should give the same results in the MIR interpreter and as wasm.  The latter is executed by WAMR
+   (WebAssembly Micro Runtime) which is optional: only the translation is tested if MIR2WASM_WAMR is
+   not defined.  WAMR should be built with 64-bit memory support:
 
      cmake -S wamr -B build -DCMAKE_INSTALL_PREFIX=<dir> -DWAMR_BUILD_MEMORY64=1 \
            -DWAMR_BUILD_FAST_INTERP=0 -DWAMR_BUILD_AOT=0 -DWAMR_BUILD_SIMD=0 \
@@ -32,29 +32,23 @@ static void MIR_NO_RETURN test_error (MIR_error_type_t type MIR_UNUSED, const ch
 /* Each module should be rejected without any output: */
 static void test_rejects (void) {
   static const char *strs[] = {
-    /* MIR changes long double to double when they are the same: */
-    "m: module\nf: func ld:a\nret\nendfunc\nendmodule\n",
-    "m: module\nf: func\nlocal ld:a\nldadd a, a, a\nret\nendfunc\nendmodule\n",
-    ("m: module\np: proto p:f, ...\nimport printf\nf: func\ncall p, printf, 0\nret\n"
-     "endfunc\nendmodule\n"),
-    "m: module\nf: func i64:a, ...\nret\nendfunc\nendmodule\n",
-    "m: module\nf: func blk:16(a)\nret\nendfunc\nendmodule\n",
-    "m: module\nf: func\nlocal i64:a\nl: laddr a, l\njmpi a\nendfunc\nendmodule\n",
-    "m: module\nf: func\nlocal i64:a\nl: addo a, a, 1\nbo l\nret\nendfunc\nendmodule\n",
-    "m: module\nimport d\nf: func i64\nret d\nendfunc\nendmodule\n",
+    "m: module\nf: func\njret 0\nendfunc\nendmodule\n",
+    "m: module\nf: func i64\nret 1\nendfunc\ne: expr f\nendmodule\n",
     ("m: module\nimport e\np1: proto i64:a\np2: proto d:a\nf: func\ncall p1, e, 1\n"
      "call p2, e, 1.0\nret\nendfunc\nendmodule\n"),
     "m: module\nexport memory\nmemory: func\nret\nendfunc\nendmodule\n",
+    ("m1: module\nexport f\nf: func\nret\nendfunc\nendmodule\n"
+     "m2: module\nexport f\nf: func\nret\nendfunc\nendmodule\n"),
+    "m: module\nexport table\ntable: func\nret\nendfunc\nendmodule\n",
   };
-  for (size_t i = sizeof (long double) == sizeof (double) ? 2 : 0;
-       i < sizeof (strs) / sizeof (strs[0]); i++) {
+  for (size_t i = 0; i < sizeof (strs) / sizeof (strs[0]); i++) {
     MIR_context_t ctx = MIR_init ();
     FILE *f = tmpfile ();
 
     MIR_scan_string (ctx, strs[i]);
     MIR_set_error_func (ctx, test_error);
     if (!setjmp (error_env)) {
-      MIR_module2wasm (ctx, f, DLIST_TAIL (MIR_module_t, *MIR_get_module_list (ctx)));
+      MIR_module2wasm (ctx, f, NULL);
       fprintf (stderr, "module was not rejected:\n%s", strs[i]);
       exit (1);
     }
@@ -85,6 +79,14 @@ static char *read_file (FILE *f, size_t *len) {
   return buf;
 }
 
+static uint8_t *translate (MIR_context_t ctx, size_t *len) {
+  FILE *f = tmpfile ();
+
+  if (f == NULL) fail ("tmpfile", "can not create");
+  MIR_module2wasm (ctx, f, NULL);
+  return (uint8_t *) read_file (f, len);
+}
+
 static int32_t ext (int32_t a, double b, int64_t *p) { return a + (int32_t) b + (int32_t) *p; }
 
 #if defined(MIR2WASM_WAMR)
@@ -108,6 +110,22 @@ static int same_p (MIR_type_t type, MIR_val_t *v, wasm_val_t *w) {
   }
 }
 
+/* WAMR can not provide the imported addresses, so only validate the module.  */
+static void test_import_addrs (void) {
+  char err[200];
+  size_t len;
+  uint8_t *code;
+  MIR_context_t ctx = MIR_init ();
+
+  MIR_scan_string (ctx,
+                   "m: module\nimport d, f1\nr: ref d, 4\nexport f\n"
+                   "f: func i64\nlocal i64:a\nmov a, f1\nadd a, a, d\nret a\n"
+                   "endfunc\nendmodule\n");
+  code = translate (ctx, &len);
+  MIR_finish (ctx);
+  if (wasm_runtime_load (code, (uint32_t) len, err, sizeof (err)) == NULL) fail ("load", err);
+}
+
 /* The module should be already linked for the interpreter.  */
 static int test_execution (MIR_context_t ctx, MIR_module_t m, uint8_t *code, size_t len) {
   static NativeSymbol natives[] = {{"ext", (void *) wasm_ext, "(iFI)i", NULL}};
@@ -121,6 +139,7 @@ static int test_execution (MIR_context_t ctx, MIR_module_t m, uint8_t *code, siz
 
   if (!wasm_runtime_init () || !wasm_runtime_register_natives ("env", natives, 1))
     fail ("WAMR", "can not initialize");
+  test_import_addrs ();
   if ((module = wasm_runtime_load (code, (uint32_t) len, err, sizeof (err))) == NULL)
     fail ("load", err);
   if ((inst = wasm_runtime_instantiate (module, 1 << 18, 0, err, sizeof (err))) == NULL)
@@ -172,11 +191,19 @@ static int test_execution (MIR_context_t ctx MIR_UNUSED, MIR_module_t m MIR_UNUS
 }
 #endif
 
+/* The tests are called only through MIR_interp.  Some targets can not make the interface for them
+   as they return too many values.  */
+static void set_interface (MIR_context_t ctx, MIR_item_t item) {
+  if (item == NULL || !item->export_p || item->u.func->nres <= 2)
+    MIR_set_interp_interface (ctx, item);
+}
+
 int main (int argc, const char *argv[]) {
   MIR_context_t ctx = MIR_init ();
   MIR_module_t m;
   FILE *f;
-  char *text, *code;
+  char *text;
+  uint8_t *code;
   size_t len;
   int res;
 
@@ -187,13 +214,13 @@ int main (int argc, const char *argv[]) {
   MIR_scan_string (ctx, text);
   free (text);
   m = DLIST_TAIL (MIR_module_t, *MIR_get_module_list (ctx));
-  if ((f = tmpfile ()) == NULL) fail ("tmpfile", "can not create");
-  MIR_module2wasm (ctx, f, m);
-  code = read_file (f, &len);
-  MIR_load_module (ctx, m);
+  code = translate (ctx, &len);
+  for (MIR_module_t m2 = DLIST_HEAD (MIR_module_t, *MIR_get_module_list (ctx)); m2 != NULL;
+       m2 = DLIST_NEXT (MIR_module_t, m2))
+    MIR_load_module (ctx, m2);
   MIR_load_external (ctx, "ext", ext);
-  MIR_link (ctx, MIR_set_interp_interface, NULL);
-  res = test_execution (ctx, m, (uint8_t *) code, len);
+  MIR_link (ctx, set_interface, NULL);
+  res = test_execution (ctx, m, code, len);
   free (code);
   MIR_finish (ctx);
   return res;

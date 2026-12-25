@@ -1,6 +1,20 @@
-# Each exported func is executed by the MIR interpreter and as wasm.  See mir2wasm-test.mjs.
+# Each exported func is executed by the MIR interpreter and as wasm.  See mir2wasm-test.c.
+m_lib:	module
+export lib_func, lib_data
+import t_add
+lib_data:	i64 1234
+lib_ref:	ref t_add, 0
+# the same name as in the other module:
+helper:	func i64, i64:a
+	ret 1
+	endfunc
+lib_func:	func i64, i64:a
+	local i64:p, i64:r
+	mov p, lib_ref; ne r, i64:(p), 0; add r, r, a; ret r
+	endfunc
+	endmodule
 m_mir2wasm:	module
-import ext
+import ext, lib_func, lib_data
 forward helper, later, d_end
 export t_add, t_sub, t_mul, t_div, t_udiv, t_mod, t_umod, t_and, t_or, t_xor, t_eq, t_ne, t_lt, t_ult, t_le, t_ule, t_gt, t_ugt, t_ge, t_uge, t_lsh, t_rsh, t_ursh, t_ext, t_fadd, t_fsub, t_fmul, t_fdiv, t_fcmp, t_dadd, t_dsub, t_dmul, t_ddiv, t_dcmp, t_conv, t_br_i, t_br_f, t_br_d, t_br_tf, t_loops, t_irreducible, t_switch, t_mem, t_neg_base, t_addr, t_blocks, t_data, t_sieve
 t_add:	func i64, i64, i64
@@ -350,7 +364,7 @@ t_data:	func i64, i64, i64, i64, d, i64
 	mov e, i64:(q); mov e, i8:(e); mov q, i64:16(q); mov q, i32:(q); add e, e, q; mov q, d_f
 	fmov f1, f:4(q); f2d d1, f1; mov q, d_d; dadd d1, d1, d:(q); mov q, d_bss
 	mov i64:199992(q), 7; mov s, i64:199992(q); add s, s, i64:(q); mov q, d_str
-	add s, s, u8:1(q); mov q, "xyz"; add s, s, u8:2(q); add s, s, u8:3(q)
+	add s, s, u8:1(q); mov q, "xyz"; add s, s, u8:2(q); mov q, "xyz"; add s, s, u8:1(q)
 	ret a, b, c, e, d1, s
 	endfunc
 export t_calls, t_ext_call, t_fnptr, t_narrow, t_multi, t_void, t_recursion
@@ -422,5 +436,114 @@ V3:	beq VC, u8:(flags, i), 0; add prime, i, 1; add k, i, prime
 V4:	bge VF, k, 819000; mov u8:(flags, k), 0; add k, k, prime; jmp V4
 VF:	add count, count, 1
 VC:	add i, i, 1; blt V3, i, 819000; ret count
+	endfunc
+export t_varargs, t_blk_args, t_overflow, t_laddr, t_lref, t_props
+p_vararg:	proto i64, d, i32:n, ...
+vararg:	func i64, d, i32:n, ...
+	local i64:va, i64:p, i64:s, i64:b, d:x
+	alloca va, 64; alloca b, 32; va_start va
+	va_arg p, va, i64:0; mov s, i64:(p); va_arg p, va, d:0; dmov x, d:(p)
+	va_block_arg b, va, 24, 0; add s, s, i64:16(b); va_arg p, va, i32:0; add s, s, i32:(p)
+	va_block_arg b, va, 8, 0; sub s, s, i64:(b); va_arg p, va, i64:0; add s, s, i64:(p)
+	va_end va; add s, s, n; ret s, x
+	endfunc
+t_varargs:	func i64, d, i64, d
+	local i64:a, i64:r, i64:q, i64:f, d:x, d:y
+	alloca a, 32; mov i64:(a), 1000; mov i64:16(a), 3000; mov f, vararg; mov u8:24(a), 200
+	call p_vararg, vararg, r, x, 1, 50, 2.5, blk:24(a), -6, blk:8(a), u8:24(a)
+	call p_vararg, f, q, y, -1, r, -0.5, blk:24(a), 7, blk:8(a), -1
+	ret r, x, q, y
+	endfunc
+p_blk:	proto i64, blk:24(a), i64:n, blk:8(b), rblk:16(r)
+blk:	func i64, blk:24(a), i64:n, blk:8(b), rblk:16(r)
+	mov i64:(r), i64:16(a); mov i64:8(r), i64:(b); mov i64:16(a), n; mov i64:(b), 5
+	add n, i64:16(a), i64:(b); ret n
+	endfunc
+t_blk_args:	func i64, i64, i64, i64, i64
+	local i64:a, i64:r, i64:n
+	alloca a, 32; alloca r, 16; mov i64:(a), 11; mov i64:8(a), 22; mov i64:16(a), 33
+	call p_blk, blk, n, blk:24(a), 44, blk:8(a), rblk:16(r)
+	ret n, i64:(a), i64:16(a), i64:(r), i64:8(r)
+	endfunc
+d_ovf:	i64 0, 1, -1, 2, -2, 0x7fffffffffffffff, 0x8000000000000000, 0x8000000000000001
+	i64 0x7fffffff, 0x80000000, 0xffffffff, 0x100000000, -2147483648, -2147483649
+	i64 3037000499, 3037000500, -3037000500, 46341, 65536, 4611686018427387904
+t_overflow:	func i64
+	local i64:i, i64:j, i64:p, i64:a, i64:b, i64:r, i64:h
+	mov h, 0; mov p, d_ovf; mov i, 0
+OVI:	mov j, 0
+OVJ:	mov a, i64:(p, i, 8); mov b, i64:(p, j, 8)
+	addo r, a, b; bo OV0; add h, h, 1
+OV0:	mul h, h, 3; and r, r, 0xffffffff; add h, h, r
+	addo r, a, b; ubno OV1; add h, h, 1
+OV1:	mul h, h, 3; and r, r, 0xffffffff; add h, h, r
+	addos r, a, b; bo OV2; add h, h, 1
+OV2:	mul h, h, 3; and r, r, 0xffffffff; add h, h, r
+	addos r, a, b; ubno OV3; add h, h, 1
+OV3:	mul h, h, 3; and r, r, 0xffffffff; add h, h, r
+	subo r, a, b; bo OV4; add h, h, 1
+OV4:	mul h, h, 3; and r, r, 0xffffffff; add h, h, r
+	subo r, a, b; ubno OV5; add h, h, 1
+OV5:	mul h, h, 3; and r, r, 0xffffffff; add h, h, r
+	subos r, a, b; bo OV6; add h, h, 1
+OV6:	mul h, h, 3; and r, r, 0xffffffff; add h, h, r
+	subos r, a, b; ubno OV7; add h, h, 1
+OV7:	mul h, h, 3; and r, r, 0xffffffff; add h, h, r
+	mulo r, a, b; bo OV8; add h, h, 1
+OV8:	mul h, h, 3; and r, r, 0xffffffff; add h, h, r
+	mulos r, a, b; bno OV9; add h, h, 1
+OV9:	mul h, h, 3; and r, r, 0xffffffff; add h, h, r
+	umulo r, a, b; ubo OV10; add h, h, 1
+OV10:	mul h, h, 3; and r, r, 0xffffffff; add h, h, r
+	umulos r, a, b; ubno OV11; add h, h, 1
+OV11:	mul h, h, 3; and r, r, 0xffffffff; add h, h, r
+	add j, j, 1; blt OVJ, j, 20; add i, i, 1; blt OVI, i, 20; ret h
+	endfunc
+t_laddr:	func i64
+	local i64:a, i64:n
+	mov n, 0; laddr a, LA1; jmpi a
+LA0:	ret n
+LA1:	add n, n, 1; laddr a, LA1; blt LA2, n, 5; laddr a, LA0
+LA2:	jmpi a
+	endfunc
+d_lref:	lref LR2
+	lref LR1
+	lref LR3
+t_lref:	func i64
+	local i64:p, i64:a, i64:r
+	mov p, d_lref; mov r, 1; mov a, i64:8(p); jmpi a
+LR1:	mul r, r, 3; blt LR4, r, 10; mov a, i64:16(p); jmpi a
+LR4:	mov a, i64:(p); jmpi a
+LR3:	mul r, r, 7; ret r
+LR2:	add r, r, 1; mov a, i64:8(p); jmpi a
+	endfunc
+t_props:	func i64
+	local i64:r
+	mov r, 1; prset r, 5; prbeq PR1, r, 0; ret 0
+PR1:	prbne PR2, r, 5; ret 1
+PR2:	prbeq PR3, r, 5; prbne PR3, r, 0; ret 2
+PR3:	ret 3
+	endfunc
+export t_modules, t_ldouble
+p_lib:	proto i64, i64:a
+d_lib_ref:	ref lib_func, 0
+t_modules:	func i64, i64
+	local i64:p, i64:r, i64:q
+	mov p, lib_data; call p_lib, lib_func, r, i64:(p); mov p, d_lib_ref; mov p, i64:(p)
+	call p_lib, p, q, 5; ret r, q
+	endfunc
+p_ld:	proto ld, ld:a, i64:n, ...
+f_ld:	func ld, ld:a, i64:n, ...
+	local i64:va, i64:p, ld:x
+	alloca va, 64; va_start va; va_arg p, va, ld:0; ldadd x, a, ld:(p); va_end va; ret x
+	endfunc
+t_ldouble:	func d, f, i64, i64, i64
+	local ld:a, ld:b, ld:c, i64:n, i64:e, i64:l, d:x, f:y, i64:s
+	ldmov a, 1.5l; alloca s, 16; ldmov ld:(s), a; ldmov b, ld:(s)
+	i2ld c, -7; ldadd b, b, c; ldmul b, b, 2.0l; ldsub b, b, 0.5l; ldneg b, b
+	call p_ld, f_ld, c, b, 0, a; lddiv c, c, 0.5l; ld2d x, c; ld2f y, c; ld2i n, c
+	ldlt l, a, c; d2ld a, x; f2ld b, y; ldeq e, a, b; ui2ld a, 3; ldbgt LDE, c, a
+	ret 0.0, 0.0f, 0, 0, 0
+LDE:	ret x, y, n, l, e
 	endfunc
 	endmodule

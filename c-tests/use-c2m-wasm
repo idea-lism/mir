@@ -1,0 +1,13 @@
+# ! /bin/sh
+compiler=$1
+shift
+files=
+code=0
+for f in $*; do
+  bmir=__c-tests-temp-`basename $f`.bmir
+  files="$files $bmir"
+  $compiler -w -c $f -o $bmir || { code=$?; break; }
+done
+if test $code = 0; then `dirname $compiler`/mir2wasm-run $files; code=$?; fi
+rm -f $files
+exit $code

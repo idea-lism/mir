@@ -674,8 +674,17 @@ mir2wasm-test: $(BUILD_DIR)/mir.$(OBJSUFF) $(SRC_DIR)/mir2wasm/mir2wasm.c $(SRC_
 	$(COMPILE_AND_LINK) $(WAMR_FLAGS) $^ $(EXEO)$(BUILD_DIR)/mir2wasm-test$(EXE) $(WAMR_LIBS) $(LDLIBS)
 	$(BUILD_DIR)/mir2wasm-test$(EXE) $(SRC_DIR)/mir-tests/mir2wasm-test.mir
 
+# Run C tests as wasm, WAMR_DIR is obligatory
+.PHONY: c2mir-wasm-test
+
+c2mir-wasm-test: $(BUILD_DIR)/c2m$(EXE) $(BUILD_DIR)/mir2wasm-run$(EXE)
+	$(SHELL) $(SRC_DIR)/c-tests/runtests.sh $(SRC_DIR)/c-tests/use-c2m-wasm $(BUILD_DIR)/c2m$(EXE)
+
+$(BUILD_DIR)/mir2wasm-run$(EXE): $(BUILD_DIR)/mir.$(OBJSUFF) $(SRC_DIR)/mir2wasm/mir2wasm.c $(SRC_DIR)/mir-tests/mir2wasm-run.c
+	$(COMPILE_AND_LINK) $(WAMR_FLAGS) $^ $(EXEO)$@ $(WAMR_LIBS) $(LDLIBS)
+
 clean-mir2wasm-test:
-	$(RM) $(BUILD_DIR)/mir2wasm-test$(EXE)
+	$(RM) $(BUILD_DIR)/mir2wasm-test$(EXE) $(BUILD_DIR)/mir2wasm-run$(EXE)
 
 # ------------------ c2m tests --------------------------
 
