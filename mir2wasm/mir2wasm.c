@@ -15,7 +15,8 @@
    o Functions called through MIR imports are wasm imports of module "env".  Imports which are
      never called are i64 globals of "env" containing addresses of the functions or data.
    o Exported functions are wasm exports, exported data are wasm globals containing data addresses.
-     Memory is exported as "memory", the function table as "table".
+     Memory is exported as "memory", the function table as "table".  The memory is imported from
+     "env" if a module has unused import "memory".
    o A label address is number of the wasm block started by the label.
    o A code after K-th group of labels is placed right after the end of K-th wasm block.  Forward
      jumps are exits from the blocks.  Backward ones go through br_table at the start of the
@@ -1317,6 +1318,13 @@ static void add_import_ref (wasm_gen_t g, MIR_item_t item) {
   out_byte (g->imports, 0); /* immutable */
 }
 
+/* Unused import "memory" means that the memory is created by somebody else.  */
+static int memory_import_p (wasm_gen_t g, MIR_item_t item) {
+  desc_t d;
+  return item->item_type == MIR_import_item && strcmp (item->u.import_id, "memory") == 0
+         && !find_desc (g, item, &d);
+}
+
 static void add_import_refs (wasm_gen_t g, MIR_item_t item) {
   if (item->item_type == MIR_ref_data_item) add_import_ref (g, item->u.ref_data->ref_item);
   if (item->item_type != MIR_func_item) return;
@@ -1405,12 +1413,17 @@ static void out_section (buf_t *out, int id, size_t els_num, buf_t *els) {
   out_buf (out, els);
 }
 
+static void out_memory_type (wasm_gen_t g, buf_t *b) {
+  out_byte (b, 4); /* 64-bit memory, there is only minimum */
+  out_uint (b, (g->data_end + WASM_PAGE_SIZE - 1) / WASM_PAGE_SIZE);
+}
+
 void MIR_module2wasm (MIR_context_t ctx, FILE *f, MIR_module_t m) {
   static const uint8_t magic[] = {0, 'a', 's', 'm', 1, 0, 0, 0};
   MIR_alloc_t alloc = MIR_get_alloc (ctx);
   struct wasm_gen gen, *g = &gen;
   buf_t *out, *temp;
-  MIR_item_t *items;
+  MIR_item_t *items, memory = NULL;
   size_t nitems;
   uint64_t end;
   int start_p;
@@ -1441,6 +1454,8 @@ void MIR_module2wasm (MIR_context_t ctx, FILE *f, MIR_module_t m) {
   for (size_t i = 0; i < nitems; i++)
     if (items[i]->item_type == MIR_func_item) add_called_imports (g, items[i]->u.func);
   for (size_t i = 0; i < nitems; i++) add_import_refs (g, items[i]);
+  for (size_t i = 0; i < nitems; i++)
+    if (memory_import_p (g, items[i])) memory = items[i];
   g->data_end = MIR2WASM_STACK_SIZE;
   for (size_t i = 0; i < nitems; i++)
     if (items[i]->item_type == MIR_func_item) {
@@ -1472,6 +1487,10 @@ void MIR_module2wasm (MIR_context_t ctx, FILE *f, MIR_module_t m) {
   g->data_end = end;
   start_p = out_start_func (g);
 
+  if (memory != NULL) {
+    out_import (g, memory, MEMORY_KIND);
+    out_memory_type (g, g->imports);
+  }
   VARR_PUSH_ARR (uint8_t, out, magic, sizeof (magic));
   out_section (out, 1, VARR_LENGTH (size_t, g->type_starts), g->types);
   out_section (out, 2, g->imports_num, g->imports);
@@ -1481,9 +1500,8 @@ void MIR_module2wasm (MIR_context_t ctx, FILE *f, MIR_module_t m) {
   out_uint (temp, (uint64_t) g->funcs_num + 1);
   out_section (out, 4, 1, temp);
   VARR_TRUNC (uint8_t, temp, 0);
-  out_byte (temp, 4); /* 64-bit memory, there is only minimum */
-  out_uint (temp, (g->data_end + WASM_PAGE_SIZE - 1) / WASM_PAGE_SIZE);
-  out_section (out, 5, 1, temp);
+  out_memory_type (g, temp);
+  out_section (out, 5, memory == NULL, temp);
   out_section (out, 6, g->globals_num - g->sp_global, g->globals);
   out_section (out, 7, g->exports_num, g->exports);
   if (start_p) {

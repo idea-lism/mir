@@ -34,6 +34,28 @@ read back `nan` and `inf` from its own text.
   default).  Module data follow it.  A host allocator should grow the memory and use only the new
   pages.
 
+### Memory of another module
+
+If a MIR module has `import memory` and does not use it otherwise, the memory is imported as
+`env.memory` instead of being created.  So a runtime can be instantiated first and its exports can
+be used as the imports of the program:
+
+```sh
+printf 'm: module\nimport memory\nendmodule\n' > memory.mir     # C can not declare it
+m2w prog.bmir memory.mir > prog.wasm
+wasm-ld -mwasm64 --no-entry --export-all --global-base=4194304 --no-stack-first rt.o -o rt.wasm
+```
+
+```js
+const rt = await WebAssembly.instantiateStreaming (fetch ("rt.wasm"));
+const prog = await WebAssembly.instantiateStreaming (fetch ("prog.wasm"), {env: rt.instance.exports});
+```
+
+**The program still uses the beginning of the memory** for its stack and data.  The runtime should
+keep its data, stack, and heap above them: `--global-base` should be not less than the end of the
+program data, and `--no-stack-first` is necessary as `wasm-ld` can place the stack at address 0.
+Overlapping is not detected and corrupts the memory.
+
 ## Limitations
 
 Rejected during the translation:

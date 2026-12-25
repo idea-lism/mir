@@ -110,15 +110,15 @@ static int same_p (MIR_type_t type, MIR_val_t *v, wasm_val_t *w) {
   }
 }
 
-/* WAMR can not provide the imported addresses, so only validate the module.  */
-static void test_import_addrs (void) {
+/* WAMR can not provide the imported addresses and memory, so only validate the module.  */
+static void test_imports (void) {
   char err[200];
   size_t len;
   uint8_t *code;
   MIR_context_t ctx = MIR_init ();
 
   MIR_scan_string (ctx,
-                   "m: module\nimport d, f1\nr: ref d, 4\nexport f\n"
+                   "m: module\nimport d, f1, memory\nr: ref d, 4\nexport f\n"
                    "f: func i64\nlocal i64:a\nmov a, f1\nadd a, a, d\nret a\n"
                    "endfunc\nendmodule\n");
   code = translate (ctx, &len);
@@ -139,7 +139,7 @@ static int test_execution (MIR_context_t ctx, MIR_module_t m, uint8_t *code, siz
 
   if (!wasm_runtime_init () || !wasm_runtime_register_natives ("env", natives, 1))
     fail ("WAMR", "can not initialize");
-  test_import_addrs ();
+  test_imports ();
   if ((module = wasm_runtime_load (code, (uint32_t) len, err, sizeof (err))) == NULL)
     fail ("load", err);
   if ((inst = wasm_runtime_instantiate (module, 1 << 18, 0, err, sizeof (err))) == NULL)
