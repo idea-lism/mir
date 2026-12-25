@@ -198,12 +198,12 @@ endif
 	-rmdir $(PREFIX)/include $(PREFIX)/lib $(PREFIX)/bin
 	-rmdir $(PREFIX)
 
-clean: clean-mir clean-c2m clean-utils clean-l2m clean-adt-tests clean-mir-tests clean-mir2c-test clean-bench
+clean: clean-mir clean-c2m clean-utils clean-l2m clean-adt-tests clean-mir-tests clean-mir2c-test clean-mir2wasm-test clean-bench
 	$(RM) $(EXECUTABLES) $(BUILD_DIR)/libmir.$(LIBSUFF) $(BUILD_DIR)/$(SOLIB)
 
 test: header-test readme-example-test mir-bin-run-test aarch64-far-branch-test gen-c2mir-log-test gen-lazy-test scan-number-test scan-func-context-test multi-ret-test c2mir-test
 
-test-all: adt-test simplify-test fp-op-test io-test scan-test mir2c-test $(L2M-TEST) test
+test-all: adt-test simplify-test fp-op-test io-test scan-test mir2c-test mir2wasm-test $(L2M-TEST) test
 
 bench: interp-bench gen-bench gen-bench2 io-bench mir2c-bench c2mir-sieve-bench gen-speed c2mir-bench
 	@echo ==============================Bench is done
@@ -659,6 +659,23 @@ mir2c-test: $(BUILD_DIR)/mir.$(OBJSUFF) $(SRC_DIR)/mir2c/mir2c.c
 
 clean-mir2c-test:
 	$(RM) $(BUILD_DIR)/mir2c-test$(EXE)
+
+# ------------------ mir2wasm test ----------------------
+
+.PHONY: mir2wasm-test clean-mir2wasm-test
+
+# WAMR_DIR is an optional WAMR install directory, see mir-tests/mir2wasm-test.c
+ifneq ($(WAMR_DIR),)
+  WAMR_FLAGS=-DMIR2WASM_WAMR -I$(WAMR_DIR)/include
+  WAMR_LIBS=-L$(WAMR_DIR)/lib -liwasm
+endif
+
+mir2wasm-test: $(BUILD_DIR)/mir.$(OBJSUFF) $(SRC_DIR)/mir2wasm/mir2wasm.c $(SRC_DIR)/mir-tests/mir2wasm-test.c
+	$(COMPILE_AND_LINK) $(WAMR_FLAGS) $^ $(EXEO)$(BUILD_DIR)/mir2wasm-test$(EXE) $(WAMR_LIBS) $(LDLIBS)
+	$(BUILD_DIR)/mir2wasm-test$(EXE) $(SRC_DIR)/mir-tests/mir2wasm-test.mir
+
+clean-mir2wasm-test:
+	$(RM) $(BUILD_DIR)/mir2wasm-test$(EXE)
 
 # ------------------ c2m tests --------------------------
 

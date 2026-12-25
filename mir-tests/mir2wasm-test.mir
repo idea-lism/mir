@@ -1,0 +1,426 @@
+# Each exported func is executed by the MIR interpreter and as wasm.  See mir2wasm-test.mjs.
+m_mir2wasm:	module
+import ext
+forward helper, later, d_end
+export t_add, t_sub, t_mul, t_div, t_udiv, t_mod, t_umod, t_and, t_or, t_xor, t_eq, t_ne, t_lt, t_ult, t_le, t_ule, t_gt, t_ugt, t_ge, t_uge, t_lsh, t_rsh, t_ursh, t_ext, t_fadd, t_fsub, t_fmul, t_fdiv, t_fcmp, t_dadd, t_dsub, t_dmul, t_ddiv, t_dcmp, t_conv, t_br_i, t_br_f, t_br_d, t_br_tf, t_loops, t_irreducible, t_switch, t_mem, t_neg_base, t_addr, t_blocks, t_data, t_sieve
+t_add:	func i64, i64, i64
+	local i64:a, i64:b, i64:r, i64:s, i64:t
+	mov a, -7000000005; mov b, 3000000011; add r, a, b; adds s, a, b; add t, b, b; ret r, s, t
+	endfunc
+t_sub:	func i64, i64, i64
+	local i64:a, i64:b, i64:r, i64:s, i64:t
+	mov a, -7000000005; mov b, 3000000011; sub r, a, b; subs s, a, b; sub t, b, b; ret r, s, t
+	endfunc
+t_mul:	func i64, i64, i64
+	local i64:a, i64:b, i64:r, i64:s, i64:t
+	mov a, -7000000005; mov b, 3000000011; mul r, a, b; muls s, a, b; mul t, b, b; ret r, s, t
+	endfunc
+t_div:	func i64, i64, i64
+	local i64:a, i64:b, i64:r, i64:s, i64:t
+	mov a, -7000000005; mov b, 3000000011; div r, a, b; divs s, a, b; div t, b, b; ret r, s, t
+	endfunc
+t_udiv:	func i64, i64, i64
+	local i64:a, i64:b, i64:r, i64:s, i64:t
+	mov a, -7000000005; mov b, 3000000011; udiv r, a, b; udivs s, a, b; udiv t, b, b
+	ret r, s, t
+	endfunc
+t_mod:	func i64, i64, i64
+	local i64:a, i64:b, i64:r, i64:s, i64:t
+	mov a, -7000000005; mov b, 3000000011; mod r, a, b; mods s, a, b; mod t, b, b; ret r, s, t
+	endfunc
+t_umod:	func i64, i64, i64
+	local i64:a, i64:b, i64:r, i64:s, i64:t
+	mov a, -7000000005; mov b, 3000000011; umod r, a, b; umods s, a, b; umod t, b, b
+	ret r, s, t
+	endfunc
+t_and:	func i64, i64, i64
+	local i64:a, i64:b, i64:r, i64:s, i64:t
+	mov a, -7000000005; mov b, 3000000011; and r, a, b; ands s, a, b; and t, b, b; ret r, s, t
+	endfunc
+t_or:	func i64, i64, i64
+	local i64:a, i64:b, i64:r, i64:s, i64:t
+	mov a, -7000000005; mov b, 3000000011; or r, a, b; ors s, a, b; or t, b, b; ret r, s, t
+	endfunc
+t_xor:	func i64, i64, i64
+	local i64:a, i64:b, i64:r, i64:s, i64:t
+	mov a, -7000000005; mov b, 3000000011; xor r, a, b; xors s, a, b; xor t, b, b; ret r, s, t
+	endfunc
+t_eq:	func i64, i64, i64
+	local i64:a, i64:b, i64:r, i64:s, i64:t
+	mov a, -7000000005; mov b, 3000000011; eq r, a, b; eqs s, a, b; eq t, b, b; ret r, s, t
+	endfunc
+t_ne:	func i64, i64, i64
+	local i64:a, i64:b, i64:r, i64:s, i64:t
+	mov a, -7000000005; mov b, 3000000011; ne r, a, b; nes s, a, b; ne t, b, b; ret r, s, t
+	endfunc
+t_lt:	func i64, i64, i64
+	local i64:a, i64:b, i64:r, i64:s, i64:t
+	mov a, -7000000005; mov b, 3000000011; lt r, a, b; lts s, a, b; lt t, b, b; ret r, s, t
+	endfunc
+t_ult:	func i64, i64, i64
+	local i64:a, i64:b, i64:r, i64:s, i64:t
+	mov a, -7000000005; mov b, 3000000011; ult r, a, b; ults s, a, b; ult t, b, b; ret r, s, t
+	endfunc
+t_le:	func i64, i64, i64
+	local i64:a, i64:b, i64:r, i64:s, i64:t
+	mov a, -7000000005; mov b, 3000000011; le r, a, b; les s, a, b; le t, b, b; ret r, s, t
+	endfunc
+t_ule:	func i64, i64, i64
+	local i64:a, i64:b, i64:r, i64:s, i64:t
+	mov a, -7000000005; mov b, 3000000011; ule r, a, b; ules s, a, b; ule t, b, b; ret r, s, t
+	endfunc
+t_gt:	func i64, i64, i64
+	local i64:a, i64:b, i64:r, i64:s, i64:t
+	mov a, -7000000005; mov b, 3000000011; gt r, a, b; gts s, a, b; gt t, b, b; ret r, s, t
+	endfunc
+t_ugt:	func i64, i64, i64
+	local i64:a, i64:b, i64:r, i64:s, i64:t
+	mov a, -7000000005; mov b, 3000000011; ugt r, a, b; ugts s, a, b; ugt t, b, b; ret r, s, t
+	endfunc
+t_ge:	func i64, i64, i64
+	local i64:a, i64:b, i64:r, i64:s, i64:t
+	mov a, -7000000005; mov b, 3000000011; ge r, a, b; ges s, a, b; ge t, b, b; ret r, s, t
+	endfunc
+t_uge:	func i64, i64, i64
+	local i64:a, i64:b, i64:r, i64:s, i64:t
+	mov a, -7000000005; mov b, 3000000011; uge r, a, b; uges s, a, b; uge t, b, b; ret r, s, t
+	endfunc
+t_lsh:	func i64, i64
+	local i64:a, i64:r, i64:s
+	mov a, -7000000005; lsh r, a, 5; lshs s, a, 5; ret r, s
+	endfunc
+t_rsh:	func i64, i64
+	local i64:a, i64:r, i64:s
+	mov a, -7000000005; rsh r, a, 5; rshs s, a, 5; ret r, s
+	endfunc
+t_ursh:	func i64, i64
+	local i64:a, i64:r, i64:s
+	mov a, -7000000005; ursh r, a, 5; urshs s, a, 5; ret r, s
+	endfunc
+t_ext:	func i64, i64, i64, i64, i64, i64, i64, i64
+	local i64:a, i64:b, i64:c, i64:d, i64:e, i64:f, i64:g, i64:n, i64:k
+	mov a, 0x1f2f3f4f5f6f7f8; ext8 b, a; ext16 c, a; ext32 d, a; uext8 e, a; uext16 f, a
+	uext32 g, a; neg n, a; negs k, a; ret b, c, d, e, f, g, n, k
+	endfunc
+t_fadd:	func f
+	local f:a, f:b, f:r
+	fmov a, 1.25f; fmov b, -3.7f; fadd r, a, b; ret r
+	endfunc
+t_fsub:	func f
+	local f:a, f:b, f:r
+	fmov a, 1.25f; fmov b, -3.7f; fsub r, a, b; ret r
+	endfunc
+t_fmul:	func f
+	local f:a, f:b, f:r
+	fmov a, 1.25f; fmov b, -3.7f; fmul r, a, b; ret r
+	endfunc
+t_fdiv:	func f
+	local f:a, f:b, f:r
+	fmov a, 1.25f; fmov b, -3.7f; fdiv r, a, b; ret r
+	endfunc
+t_fcmp:	func i64
+	local f:a, f:b, i64:r, i64:t
+	fmov a, 1.25f; fmov b, -3.7f; mov r, 0; feq t, a, b; lsh r, r, 1; or r, r, t; feq t, a, a
+	lsh r, r, 1; or r, r, t; fne t, a, b; lsh r, r, 1; or r, r, t; fne t, a, a; lsh r, r, 1
+	or r, r, t; flt t, a, b; lsh r, r, 1; or r, r, t; flt t, a, a; lsh r, r, 1; or r, r, t
+	fle t, a, b; lsh r, r, 1; or r, r, t; fle t, a, a; lsh r, r, 1; or r, r, t; fgt t, a, b
+	lsh r, r, 1; or r, r, t; fgt t, a, a; lsh r, r, 1; or r, r, t; fge t, a, b; lsh r, r, 1
+	or r, r, t; fge t, a, a; lsh r, r, 1; or r, r, t; ret r
+	endfunc
+t_dadd:	func d
+	local d:a, d:b, d:r
+	dmov a, 1.25; dmov b, -3.7; dadd r, a, b; ret r
+	endfunc
+t_dsub:	func d
+	local d:a, d:b, d:r
+	dmov a, 1.25; dmov b, -3.7; dsub r, a, b; ret r
+	endfunc
+t_dmul:	func d
+	local d:a, d:b, d:r
+	dmov a, 1.25; dmov b, -3.7; dmul r, a, b; ret r
+	endfunc
+t_ddiv:	func d
+	local d:a, d:b, d:r
+	dmov a, 1.25; dmov b, -3.7; ddiv r, a, b; ret r
+	endfunc
+t_dcmp:	func i64
+	local d:a, d:b, i64:r, i64:t
+	dmov a, 1.25; dmov b, -3.7; mov r, 0; deq t, a, b; lsh r, r, 1; or r, r, t; deq t, a, a
+	lsh r, r, 1; or r, r, t; dne t, a, b; lsh r, r, 1; or r, r, t; dne t, a, a; lsh r, r, 1
+	or r, r, t; dlt t, a, b; lsh r, r, 1; or r, r, t; dlt t, a, a; lsh r, r, 1; or r, r, t
+	dle t, a, b; lsh r, r, 1; or r, r, t; dle t, a, a; lsh r, r, 1; or r, r, t; dgt t, a, b
+	lsh r, r, 1; or r, r, t; dgt t, a, a; lsh r, r, 1; or r, r, t; dge t, a, b; lsh r, r, 1
+	or r, r, t; dge t, a, a; lsh r, r, 1; or r, r, t; ret r
+	endfunc
+t_conv:	func d, d, f, f, i64, i64, d, f, d, f
+	local i64:i, d:d1, d:d2, f:f1, f:f2, i64:i1, i64:i2, f:f3, d:d3, d:d4, f:f4
+	mov i, -5; i2d d1, i; ui2d d2, i; i2f f1, i; ui2f f2, i; d2i i1, -7.9; f2i i2, 7.9f
+	fmov f3, 0.1f; f2d d3, f3; d2f f3, 0.1; dneg d4, d3; fneg f4, f3
+	ret d1, d2, f1, f2, i1, i2, d3, f3, d4, f4
+	endfunc
+t_br_i:	func i64
+	local i64:a, i64:b, i64:r
+	mov a, -7000000005; mov b, 3000000011; mov r, 0; beq Li0_0, a, b; add r, r, 1
+Li0_0:	mul r, r, 3; beq Li0_1, b, a; add r, r, 1
+Li0_1:	mul r, r, 3; beq Li0_2, a, a; add r, r, 1
+Li0_2:	mul r, r, 3; bne Li1_0, a, b; add r, r, 1
+Li1_0:	mul r, r, 3; bne Li1_1, b, a; add r, r, 1
+Li1_1:	mul r, r, 3; bne Li1_2, a, a; add r, r, 1
+Li1_2:	mul r, r, 3; blt Li2_0, a, b; add r, r, 1
+Li2_0:	mul r, r, 3; blt Li2_1, b, a; add r, r, 1
+Li2_1:	mul r, r, 3; blt Li2_2, a, a; add r, r, 1
+Li2_2:	mul r, r, 3; ble Li3_0, a, b; add r, r, 1
+Li3_0:	mul r, r, 3; ble Li3_1, b, a; add r, r, 1
+Li3_1:	mul r, r, 3; ble Li3_2, a, a; add r, r, 1
+Li3_2:	mul r, r, 3; bgt Li4_0, a, b; add r, r, 1
+Li4_0:	mul r, r, 3; bgt Li4_1, b, a; add r, r, 1
+Li4_1:	mul r, r, 3; bgt Li4_2, a, a; add r, r, 1
+Li4_2:	mul r, r, 3; bge Li5_0, a, b; add r, r, 1
+Li5_0:	mul r, r, 3; bge Li5_1, b, a; add r, r, 1
+Li5_1:	mul r, r, 3; bge Li5_2, a, a; add r, r, 1
+Li5_2:	mul r, r, 3; beqs Li6_0, a, b; add r, r, 1
+Li6_0:	mul r, r, 3; beqs Li6_1, b, a; add r, r, 1
+Li6_1:	mul r, r, 3; beqs Li6_2, a, a; add r, r, 1
+Li6_2:	mul r, r, 3; bnes Li7_0, a, b; add r, r, 1
+Li7_0:	mul r, r, 3; bnes Li7_1, b, a; add r, r, 1
+Li7_1:	mul r, r, 3; bnes Li7_2, a, a; add r, r, 1
+Li7_2:	mul r, r, 3; blts Li8_0, a, b; add r, r, 1
+Li8_0:	mul r, r, 3; blts Li8_1, b, a; add r, r, 1
+Li8_1:	mul r, r, 3; blts Li8_2, a, a; add r, r, 1
+Li8_2:	mul r, r, 3; bles Li9_0, a, b; add r, r, 1
+Li9_0:	mul r, r, 3; bles Li9_1, b, a; add r, r, 1
+Li9_1:	mul r, r, 3; bles Li9_2, a, a; add r, r, 1
+Li9_2:	mul r, r, 3; bgts Li10_0, a, b; add r, r, 1
+Li10_0:	mul r, r, 3; bgts Li10_1, b, a; add r, r, 1
+Li10_1:	mul r, r, 3; bgts Li10_2, a, a; add r, r, 1
+Li10_2:	mul r, r, 3; bges Li11_0, a, b; add r, r, 1
+Li11_0:	mul r, r, 3; bges Li11_1, b, a; add r, r, 1
+Li11_1:	mul r, r, 3; bges Li11_2, a, a; add r, r, 1
+Li11_2:	mul r, r, 3; ublt Li12_0, a, b; add r, r, 1
+Li12_0:	mul r, r, 3; ublt Li12_1, b, a; add r, r, 1
+Li12_1:	mul r, r, 3; ublt Li12_2, a, a; add r, r, 1
+Li12_2:	mul r, r, 3; uble Li13_0, a, b; add r, r, 1
+Li13_0:	mul r, r, 3; uble Li13_1, b, a; add r, r, 1
+Li13_1:	mul r, r, 3; uble Li13_2, a, a; add r, r, 1
+Li13_2:	mul r, r, 3; ubgt Li14_0, a, b; add r, r, 1
+Li14_0:	mul r, r, 3; ubgt Li14_1, b, a; add r, r, 1
+Li14_1:	mul r, r, 3; ubgt Li14_2, a, a; add r, r, 1
+Li14_2:	mul r, r, 3; ubge Li15_0, a, b; add r, r, 1
+Li15_0:	mul r, r, 3; ubge Li15_1, b, a; add r, r, 1
+Li15_1:	mul r, r, 3; ubge Li15_2, a, a; add r, r, 1
+Li15_2:	mul r, r, 3; ublts Li16_0, a, b; add r, r, 1
+Li16_0:	mul r, r, 3; ublts Li16_1, b, a; add r, r, 1
+Li16_1:	mul r, r, 3; ublts Li16_2, a, a; add r, r, 1
+Li16_2:	mul r, r, 3; ubles Li17_0, a, b; add r, r, 1
+Li17_0:	mul r, r, 3; ubles Li17_1, b, a; add r, r, 1
+Li17_1:	mul r, r, 3; ubles Li17_2, a, a; add r, r, 1
+Li17_2:	mul r, r, 3; ubgts Li18_0, a, b; add r, r, 1
+Li18_0:	mul r, r, 3; ubgts Li18_1, b, a; add r, r, 1
+Li18_1:	mul r, r, 3; ubgts Li18_2, a, a; add r, r, 1
+Li18_2:	mul r, r, 3; ubges Li19_0, a, b; add r, r, 1
+Li19_0:	mul r, r, 3; ubges Li19_1, b, a; add r, r, 1
+Li19_1:	mul r, r, 3; ubges Li19_2, a, a; add r, r, 1
+Li19_2:	mul r, r, 3; ret r
+	endfunc
+t_br_f:	func i64
+	local f:a, f:b, i64:r
+	fmov a, 1.5f; fmov b, 2.5f; mov r, 0; fbeq Lf0_0, a, b; add r, r, 1
+Lf0_0:	mul r, r, 3; fbeq Lf0_1, b, a; add r, r, 1
+Lf0_1:	mul r, r, 3; fbeq Lf0_2, a, a; add r, r, 1
+Lf0_2:	mul r, r, 3; fbne Lf1_0, a, b; add r, r, 1
+Lf1_0:	mul r, r, 3; fbne Lf1_1, b, a; add r, r, 1
+Lf1_1:	mul r, r, 3; fbne Lf1_2, a, a; add r, r, 1
+Lf1_2:	mul r, r, 3; fblt Lf2_0, a, b; add r, r, 1
+Lf2_0:	mul r, r, 3; fblt Lf2_1, b, a; add r, r, 1
+Lf2_1:	mul r, r, 3; fblt Lf2_2, a, a; add r, r, 1
+Lf2_2:	mul r, r, 3; fble Lf3_0, a, b; add r, r, 1
+Lf3_0:	mul r, r, 3; fble Lf3_1, b, a; add r, r, 1
+Lf3_1:	mul r, r, 3; fble Lf3_2, a, a; add r, r, 1
+Lf3_2:	mul r, r, 3; fbgt Lf4_0, a, b; add r, r, 1
+Lf4_0:	mul r, r, 3; fbgt Lf4_1, b, a; add r, r, 1
+Lf4_1:	mul r, r, 3; fbgt Lf4_2, a, a; add r, r, 1
+Lf4_2:	mul r, r, 3; fbge Lf5_0, a, b; add r, r, 1
+Lf5_0:	mul r, r, 3; fbge Lf5_1, b, a; add r, r, 1
+Lf5_1:	mul r, r, 3; fbge Lf5_2, a, a; add r, r, 1
+Lf5_2:	mul r, r, 3; ret r
+	endfunc
+t_br_d:	func i64
+	local d:a, d:b, i64:r
+	dmov a, 1.5; dmov b, 2.5; mov r, 0; dbeq Ld0_0, a, b; add r, r, 1
+Ld0_0:	mul r, r, 3; dbeq Ld0_1, b, a; add r, r, 1
+Ld0_1:	mul r, r, 3; dbeq Ld0_2, a, a; add r, r, 1
+Ld0_2:	mul r, r, 3; dbne Ld1_0, a, b; add r, r, 1
+Ld1_0:	mul r, r, 3; dbne Ld1_1, b, a; add r, r, 1
+Ld1_1:	mul r, r, 3; dbne Ld1_2, a, a; add r, r, 1
+Ld1_2:	mul r, r, 3; dblt Ld2_0, a, b; add r, r, 1
+Ld2_0:	mul r, r, 3; dblt Ld2_1, b, a; add r, r, 1
+Ld2_1:	mul r, r, 3; dblt Ld2_2, a, a; add r, r, 1
+Ld2_2:	mul r, r, 3; dble Ld3_0, a, b; add r, r, 1
+Ld3_0:	mul r, r, 3; dble Ld3_1, b, a; add r, r, 1
+Ld3_1:	mul r, r, 3; dble Ld3_2, a, a; add r, r, 1
+Ld3_2:	mul r, r, 3; dbgt Ld4_0, a, b; add r, r, 1
+Ld4_0:	mul r, r, 3; dbgt Ld4_1, b, a; add r, r, 1
+Ld4_1:	mul r, r, 3; dbgt Ld4_2, a, a; add r, r, 1
+Ld4_2:	mul r, r, 3; dbge Ld5_0, a, b; add r, r, 1
+Ld5_0:	mul r, r, 3; dbge Ld5_1, b, a; add r, r, 1
+Ld5_1:	mul r, r, 3; dbge Ld5_2, a, a; add r, r, 1
+Ld5_2:	mul r, r, 3; ret r
+	endfunc
+t_br_tf:	func i64
+	local i64:a, i64:r
+	mov a, 0x100000000; mov r, 0; bt T1, a; add r, r, 1
+T1:	bts T2, a; add r, r, 2
+T2:	bf T3, a; add r, r, 4
+T3:	bfs T4, a; add r, r, 8
+T4:	ret r
+	endfunc
+t_loops:	func i64
+	local i64:i, i64:j, i64:r
+	mov r, 0; mov i, 0
+O1:	mov j, i
+O2:	add r, r, j; beq O3, r, 100; mul r, r, 3; and r, r, 0xffffff
+O3:	add j, j, 1; blt O2, j, 10; add i, i, 1; blt O1, i, 10; ret r
+	endfunc
+t_irreducible:	func i64
+	local i64:i, i64:r
+	mov r, 1; mov i, 0; jmp I2
+I1:	mul r, r, 3
+I2:	add r, r, i; add i, i, 1; bgt I3, i, 20; blt I1, r, 5000; sub r, r, 4000; jmp I2
+I3:	ret r
+	endfunc
+t_switch:	func i64
+	local i64:pc, i64:r, i64:n
+	mov r, 0; mov pc, 0; mov n, 0
+S0:	add r, r, 1; mov pc, 1
+S1:	mul r, r, 3; add n, n, 1; switch pc, S0, S2, S3, S2, S4, S0
+S2:	add r, r, 5; mov pc, 2; jmp S1
+S3:	mov pc, 3; blt SW, n, 5; mov pc, 5; blt SW, n, 8; mov pc, 4
+SW:	jmp S1
+S4:	ret r
+	endfunc
+t_mem:	func i64, i64, i64, i64, i64, i64, i64, f, d
+	local i64:p, i64:i, i64:a, i64:b, i64:c, i64:d1, i64:e, i64:g, i64:h, f:f1, d:d2
+	alloca p, 100; mov i, 3; mov i64:(p), -2; mov i64:8(p), 0x7182838485868788
+	mov i8:16(p), i64:8(p); mov u16:18(p, i, 2), i64:8(p); mov i32:32(p), i64:8(p)
+	fmov f:40(p), 1.5f; dmov d:45(p, i), 2.25; mov a, i8:16(p); mov b, u8:16(p)
+	mov c, i16:24(p); mov d1, u16:15(p, i, 3); mov e, i32:32(p); mov g, u32:32(p)
+	add h, i64:(p), i64:8(p); fmov f1, f:40(p); dadd d2, d:48(p), d:48(p)
+	ret a, b, c, d1, e, g, h, f1, d2
+	endfunc
+t_neg_base:	func i64
+	local i64:p, i64:q
+	alloca p, 16; mov i64:8(p), 55; sub q, 0, 4096; mov q, p; sub q, q, 0x7fffffff
+	ret i64:0x80000007(q)
+	endfunc
+t_addr:	func i64, i64, d, i64
+	local i64:x, i64:p, i64:y, i64:z, d:d1, i64:w
+	mov x, 0x100000001; addr p, x; mov i64:(p), 0x7fffffff0000000f; addr32 p, x
+	mov i32:(p), -3; mov y, x; mov z, 5; addr8 p, z; mov u8:(p), 255; ext8 z, z; dmov d1, 1.5
+	addr p, d1; dadd d:(p), d1, d1; mov w, 9; addr16 p, w; add w, w, i16:(p); ret y, z, d1, w
+	endfunc
+t_blocks:	func i64
+	local i64:i, i64:s, i64:p, i64:r
+	mov i, 0; mov r, 0
+BL:	bstart s; alloca p, 100000; mov i64:(p), i; add r, r, i64:(p); bend s; add i, i, 1
+	blt BL, i, 1000; ret r
+	endfunc
+d_i8:	i8 -1, 2, -3
+	u16 1000, 65535
+	bss 9
+	i64 -123456789012
+d_f:	f 1.5f, -2.5f
+d_d:	d 3.25
+d_bss:	bss 200000
+d_str:	string "hello"
+d_ref:	ref d_i8, 1
+	ref helper, 0
+	ref d_end, 0
+d_end:	i32 4242
+export exported_data
+exported_data:	i32 77
+p_helper:	proto i64, i64:a, i64:b
+p_narrow:	proto i8, i8:a, u8:b, i16:c, u16:d1, i32:e, u32:g
+p_ext:	proto i32, i32:a, d:b, p:c
+p_multi:	proto i64, d, u32, i64:a
+p_void:	proto i64:n
+p_fib:	proto i64, i64:n
+t_data:	func i64, i64, i64, i64, d, i64
+	local i64:p, i64:q, i64:a, i64:b, i64:c, i64:e, d:d1, i64:s, f:f1
+	mov p, d_i8; mov a, i8:2(p); mov b, u16:5(p); mov c, i64:16(p); mov q, d_ref
+	mov e, i64:(q); mov e, i8:(e); mov q, i64:16(q); mov q, i32:(q); add e, e, q; mov q, d_f
+	fmov f1, f:4(q); f2d d1, f1; mov q, d_d; dadd d1, d1, d:(q); mov q, d_bss
+	mov i64:199992(q), 7; mov s, i64:199992(q); add s, s, i64:(q); mov q, d_str
+	add s, s, u8:1(q); mov q, "xyz"; add s, s, u8:2(q); add s, s, u8:3(q)
+	ret a, b, c, e, d1, s
+	endfunc
+export t_calls, t_ext_call, t_fnptr, t_narrow, t_multi, t_void, t_recursion
+helper:	func i64, i64:a, i64:b
+	local i64:r
+	mul r, a, 10; add r, r, b; ret r
+	endfunc
+t_calls:	func i64
+	local i64:r
+	call p_helper, helper, r, 3, 4; call p_helper, later, r, r, 5; ret r
+	endfunc
+t_ext_call:	func i64
+	local i64:r, i64:p, i64:f1
+	alloca p, 8; mov i64:(p), 1000; call p_ext, ext, r, -5, 2.75, p; mov f1, ext
+	call p_ext, f1, p, r, 3.5, p; add r, r, p; ret r
+	endfunc
+t_fnptr:	func i64
+	local i64:p, i64:r
+	mov p, d_ref; call p_helper, i64:8(p), r, 6, 7; mov p, later; call p_helper, p, r, r, 1
+	ret r
+	endfunc
+narrow:	func i8, i8:a, u8:b, i16:c, u16:d1, i32:e, u32:g
+	local i64:r
+	add r, a, b; mul r, r, 7; add r, r, c; add r, r, d1; add r, r, e; add r, r, g; rsh r, r, 3
+	ret r
+	endfunc
+t_narrow:	func i64
+	local i64:r
+	call p_narrow, narrow, r, 0x1ff, 0x1fe, 0x1fffd, 0x1fffc, 0x1fffffffb, 0x1fffffffa; ret r
+	endfunc
+multi:	func i64, d, u32, i64:a
+	local d:x
+	i2d x, a; ret a, x, a
+	endfunc
+t_multi:	func i64, d, i64
+	local i64:p, d:x, i64:y
+	alloca p, 8; call p_multi, multi, i64:(p), x, y, -9; ret i64:(p), x, y
+	endfunc
+counter:	bss 8
+bump:	func i64:n
+	local i64:p
+	mov p, counter; ble BE, n, 0; add i64:(p), i64:(p), n; ret
+BE:	sub i64:(p), i64:(p), 1; ret
+	endfunc
+t_void:	func i64
+	local i64:p
+	call p_void, bump, 5; call p_void, bump, -5; call p_void, bump, 6; mov p, counter
+	ret i64:(p)
+	endfunc
+fib:	func i64, i64:n
+	local i64:a, i64:b, i64:s, i64:p
+	bge F1, n, 2; ret n
+F1:	alloca p, 8; mov i64:(p), n; sub s, n, 1; call p_fib, fib, a, s; sub s, i64:(p), 2
+	call p_fib, fib, b, s; add a, a, b; ret a
+	endfunc
+t_recursion:	func i64
+	local i64:r
+	call p_fib, fib, r, 20; ret r
+	endfunc
+later:	func i64, i64:a, i64:b
+	local i64:r
+	sub r, a, b; ret r
+	endfunc
+t_sieve:	func i64
+	local i64:count, i64:i, i64:k, i64:prime, i64:flags
+	alloca flags, 819000; mov count, 0; mov i, 0
+V2:	mov u8:(flags, i), 1; add i, i, 1; blt V2, i, 819000; mov i, 2
+V3:	beq VC, u8:(flags, i), 0; add prime, i, 1; add k, i, prime
+V4:	bge VF, k, 819000; mov u8:(flags, k), 0; add k, k, prime; jmp V4
+VF:	add count, count, 1
+VC:	add i, i, 1; blt V3, i, 819000; ret count
+	endfunc
+	endmodule

@@ -260,6 +260,21 @@ target_link_libraries(mir2c_test mir)
 
 add_test(mir2c-test mir2c_test)
 
+# ------------------ mir2wasm test ----------------------
+
+add_executable (mir2wasm_test "mir-tests/mir2wasm-test.c" "mir2wasm/mir2wasm.c")
+target_include_directories(mir2wasm_test PRIVATE ${PROJECT_SOURCE_DIR})
+target_link_libraries(mir2wasm_test mir)
+
+# WAMR is optional, see mir-tests/mir2wasm-test.c
+find_package(iwasm QUIET)
+if (iwasm_FOUND)
+  target_compile_definitions(mir2wasm_test PRIVATE MIR2WASM_WAMR)
+  target_link_libraries(mir2wasm_test iwasm::vmlib)
+endif ()
+
+add_test(mir2wasm-test mir2wasm_test ${PROJECT_SOURCE_DIR}/mir-tests/mir2wasm-test.mir)
+
 # ------------------ c2m tests --------------------------
 
 add_test(c2mir-simple-test c2m -v ${PROJECT_SOURCE_DIR}/sieve.c -ei)
