@@ -508,11 +508,11 @@ LA2:	jmpi a
 	endfunc
 d_lref:	lref LR2
 	lref LR1
-	lref LR3
+	lref LR3, LR1
 t_lref:	func i64
 	local i64:p, i64:a, i64:r
 	mov p, d_lref; mov r, 1; mov a, i64:8(p); jmpi a
-LR1:	mul r, r, 3; blt LR4, r, 10; mov a, i64:16(p); jmpi a
+LR1:	mul r, r, 3; blt LR4, r, 10; laddr a, LR1; add a, a, i64:16(p); jmpi a
 LR4:	mov a, i64:(p); jmpi a
 LR3:	mul r, r, 7; ret r
 LR2:	add r, r, 1; mov a, i64:8(p); jmpi a
